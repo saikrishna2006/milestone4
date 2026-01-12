@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gesture Volume Control</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <h2>Gesture Controlled Volume System</h2>
+    <p>Hand Gesture Based Volume Control</p>
+</header>
+
+<div class="container">
+    <div class="camera-box">
+        <img id="video">
+    </div>
+
+    <div class="card">
+        <h3>Volume Level</h3>
+        <div class="bar">
+            <div id="fill" class="fill"></div>
+        </div>
+        <p id="volText">0%</p>
+    </div>
+
+    <div class="buttons">
+        <button onclick="startCam()">Start</button>
+        <button onclick="stopCam()">Stop</button>
+    </div>
+</div>
+
+<script>
+const video = document.getElementById("video");
+
+function startCam() {
+    fetch('/start').then(() => {
+        video.src = "/video_feed?" + new Date().getTime(); // FORCE reload
+    });
+}
+
+function stopCam() {
+    fetch('/stop');
+}
+
+setInterval(() => {
+    fetch('/volume')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("fill").style.width = data.volume + "%";
+            document.getElementById("volText").innerText = data.volume + "%";
+        });
+}, 200);
+</script>
+
+</body>
+</html>
